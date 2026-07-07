@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Seafood Compass</title>
+<meta name="description" content="Find seafood that fits your budget, kitchen, and family while moving you toward the omega-3 you actually need.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0C2A31; --teal:#103C44; --sea:#1B7A87; --foam:#DCEAE8;
+    --bg:#EDF1F0; --line:#C6D6D3; --card:#F6FAF9;
+    --amber:#F4A020; --coral:#E8492E;
+    --shadow:0 1px 2px rgba(12,42,49,.06),0 8px 24px rgba(12,42,49,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--ink);
+    line-height:1.5;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+
+  /* ---------- HERO ---------- */
+  header{padding:64px 0 32px;border-bottom:1px solid var(--line)}
+  h1{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(40px,7vw,76px);
+    line-height:.98;letter-spacing:-.02em;color:var(--teal)}
+  h1 em{font-style:italic;color:var(--coral)}
+  .lede{max-width:620px;margin-top:20px;font-size:18px;color:#365058}
+
+  /* ---------- LEGEND ---------- */
+  .legend{display:flex;flex-wrap:wrap;gap:24px;padding:20px 0;font-size:13px;
+    color:#4a6068;align-items:center}
+  .legend .key{display:flex;align-items:center;gap:8px}
+
+  /* ---------- SECTION TITLES ---------- */
+  .sec-head{display:flex;justify-content:space-between;align-items:flex-end;
+    margin:48px 0 20px;gap:16px;flex-wrap:wrap}
+  .sec-head h2{font-family:'Fraunces',serif;font-weight:600;font-size:30px;
+    color:var(--teal);letter-spacing:-.01em}
+  .sec-head p{font-size:14px;color:#5a7178;max-width:440px}
+
+  /* ---------- GALLERY GRID ---------- */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:18px;cursor:pointer;position:relative;overflow:hidden;
+    transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+  .card:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:var(--sea)}
+  .card:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
+  .card .name{font-family:'Fraunces',serif;font-weight:600;font-size:20px;
+    color:var(--teal);line-height:1.1}
+  .card .cat{font-family:'IBM Plex Mono',monospace;font-size:11px;
+    text-transform:uppercase;letter-spacing:.08em;color:var(--sea);margin-top:4px}
+  .card .swatch{width:100%;height:76px;border-radius:10px;margin:14px 0;
+    display:flex;align-items:center;justify-content:center;position:relative}
+  .card .glyph{font-size:34px;filter:saturate(.9)}
+  /* hover snapshot */
+  .snap{position:absolute;left:0;right:0;bottom:-100%;background:var(--teal);color:#eaf3f2;
+    padding:14px 18px;transition:bottom .22s ease;font-size:12.5px}
+  .card:hover .snap,.card:focus-within .snap{bottom:0}
+  .snap .row{display:flex;justify-content:space-between;padding:2px 0;
+    font-family:'IBM Plex Mono',monospace}
+  .snap .row span:last-child{font-weight:600;color:#fff}
+  .snap .head{font-family:'Inter';font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+    color:#8fc0c0;margin-bottom:6px}
+
+  /* ---------- SIMULATOR ---------- */
+  .sim{background:var(--teal);border-radius:20px;padding:40px;margin:20px 0 0;color:#eaf3f2}
+  .sim h2{font-family:'Fraunces',serif;font-weight:600;font-size:30px;color:#fff}
+  .sim .sub{color:#a7cccb;font-size:15px;margin-top:6px;max-width:520px}
+  .toggles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:12px;margin:28px 0}
+  .toggle{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);
+    border-radius:12px;padding:14px 16px;cursor:pointer;transition:all .16s ease;
+    display:flex;align-items:center;gap:12px;user-select:none}
+  .toggle:hover{background:rgba(255,255,255,.1)}
+  .toggle.on{background:var(--coral);border-color:var(--coral);color:#fff}
+  .toggle .tick{width:20px;height:20px;border-radius:6px;border:2px solid rgba(255,255,255,.4);
+    flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:12px}
+  .toggle.on .tick{background:#fff;border-color:#fff;color:var(--coral)}
+  .toggle .lbl{font-size:14px;font-weight:500}
+  .toggle .lbl small{display:block;font-weight:400;font-size:11px;opacity:.7;margin-top:1px}
+  .sim-out{background:var(--card);color:var(--ink);border-radius:14px;padding:24px;margin-top:8px}
+  .persona-tag{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:11px;
+    letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:100px;
+    background:var(--foam);color:var(--teal);margin-bottom:14px}
+  .sim-out h3{font-family:'Fraunces',serif;font-size:22px;color:var(--teal);margin-bottom:4px}
+  .sim-out .why{font-size:14px;color:#5a7178;margin-bottom:18px}
+  .recs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .rec{border:1px solid var(--line);border-radius:10px;padding:12px;font-size:13px}
+  .rec b{font-family:'Fraunces',serif;font-size:15px;color:var(--teal);display:block}
+  .rec .r-why{color:#6a8087;font-size:11.5px;margin-top:4px}
+  .rec .r-omega{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--coral);margin-top:6px}
+
+  /* ---------- MODAL ---------- */
+  .modal-bg{position:fixed;inset:0;background:rgba(12,42,49,.55);backdrop-filter:blur(3px);
+    display:none;align-items:center;justify-content:center;padding:24px;z-index:50}
+  .modal-bg.open{display:flex}
+  .modal{background:var(--card);border-radius:18px;max-width:640px;width:100%;
+    max-height:88vh;overflow-y:auto;box-shadow:var(--shadow)}
+  .m-top{padding:28px 32px 20px;border-bottom:1px solid var(--line);position:relative}
+  .m-top .name{font-family:'Fraunces',serif;font-weight:900;font-size:34px;color:var(--teal);line-height:1}
+  .m-top .cat{font-family:'IBM Plex Mono',monospace;font-size:12px;text-transform:uppercase;
+    letter-spacing:.08em;color:var(--sea);margin-top:6px}
+  .close{position:absolute;top:24px;right:28px;width:36px;height:36px;border-radius:50%;
+    border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:18px;color:var(--teal)}
+  .close:hover{background:var(--foam)}
+  .m-body{padding:24px 32px 32px}
+  .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:24px}
+  .stat{background:var(--bg);border-radius:10px;padding:12px;text-align:center}
+  .stat .v{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:600;color:var(--teal)}
+  .stat .l{font-size:11px;color:#6a8087;margin-top:2px}
+  .stat.hero .v{color:var(--coral)}
+  .m-sec{margin-bottom:22px}
+  .m-sec h4{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--sea);margin-bottom:10px}
+  .benefit{font-size:14.5px;color:#3a5058;line-height:1.55}
+  .recipe{border-left:3px solid var(--amber);padding:6px 0 6px 14px;margin-bottom:12px}
+  .recipe b{font-family:'Fraunces';font-size:15px;color:var(--teal)}
+  .recipe p{font-size:13px;color:#5a7178;margin-top:2px}
+  .barmeter{height:10px;background:var(--bg);border-radius:5px;overflow:hidden;margin-top:6px}
+  .barmeter i{display:block;height:100%;border-radius:5px;background:var(--sea)}
+  .meta-line{font-family:'IBM Plex Mono',monospace;font-size:12px;color:#6a8087;
+    display:flex;gap:18px;flex-wrap:wrap;margin-top:4px}
+
+  footer{padding:48px 0 64px;text-align:center;color:#6a8087;font-size:13px;
+    border-top:1px solid var(--line);margin-top:56px}
+  footer b{color:var(--teal)}
+
+  @media(max-width:560px){
+    .stat-grid{grid-template-columns:repeat(2,1fr)}
+    .sim{padding:24px}
+    .m-body,.m-top{padding-left:22px;padding-right:22px}
+  }
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>The Seafood<br><em>Compass</em></h1>
+    <p class="lede">Most Americans eat seafood less than once a week, well under the 8&nbsp;oz the Dietary Guidelines call for. The Compass surfaces the fish that add the most omega&#8209;3 to your week, and adapts to the constraints in your kitchen.</p>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="legend">
+    <div class="key">&#128176; price tier</div>
+    <div class="key">&#9888;&#65038; mercury tier</div>
+    <div class="key">Hover a card for the snapshot, click for the full read&#8209;out</div>
+  </div>
+
+  <div class="sec-head">
+    <h2>The gallery</h2>
+    <p>Twenty everyday species, sorted so the strongest omega&#8209;3 sources, the dark, oily fish, sit up top. Shrimp is popular but sits low for a reason.</p>
+  </div>
+  <div class="grid" id="grid"></div>
+
+  <div class="sec-head" style="margin-top:56px">
+    <h2>The simulator</h2>
+    <p>Toggle what's true for your household. The Compass re&#8209;points to species that fit, and names the barrier you're up against.</p>
+  </div>
+  <div class="sim">
+    <h2>What's in your way?</h2>
+    <p class="sub">Pick any that apply. Recommendations and the reasoning update live.</p>
+    <div class="toggles" id="toggles"></div>
+    <div class="sim-out" id="simOut"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalBg" role="dialog" aria-modal="true">
+  <div class="modal" id="modal"></div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <b>The Seafood Compass</b> &middot; prototype &middot; Nutrition values are per 100 g cooked, approximate, for demonstration.<br>
+    Built to argue against "average consumer" messaging. The simulator is the persona logic made tangible.
+  </div>
+</footer>
+
+<script>
+/* ---------- DATA: 20 species (per 100g cooked, approximate) ----------
+   omega = EPA+DHA grams, pro = protein g, kcal, price 1-3, merc 1-3 (low-high)
+   cat: oily(dark) / white / shellfish, tags used by the simulator            */
+const FISH = [
+  {n:"Salmon",cat:"oily",glyph:"\uD83D\uDC1F",bg:"#F4A26B",omega:2.3,pro:22,kcal:206,price:2,merc:1,
+   benefit:"The workhorse of omega-3s. One 4 oz serving covers a week's target on its own, plus vitamin D and B12.",
+   recipes:[["Sheet-pan salmon","Rub with olive oil, salt, lemon. 400 F, 12 min. No flipping."],["Canned salmon patties","Mix canned salmon, egg, breadcrumbs; pan-fry 3 min a side."]],
+   tags:["budgetOK","kidFriendly","easyCook","pregSafe","lowFishy"]},
+  {n:"Mackerel",cat:"oily",glyph:"\uD83D\uDC1F",bg:"#5FA8A0",omega:2.6,pro:19,kcal:205,price:1,merc:2,
+   benefit:"Highest omega-3 on the board and cheap. Atlantic mackerel is low-mercury; king mackerel is not, so buy Atlantic.",
+   recipes:[["Tinned mackerel toast","Fork onto toast with lemon and pepper. No cooking."],["Roast fillets","Score skin, oil, salt. Broil 6-8 min."]],
+   tags:["budgetOK","easyCook","sustainable"]},
+  {n:"Sardines",cat:"oily",glyph:"\uD83D\uDC20",bg:"#7FB2C4",omega:1.5,pro:25,kcal:208,price:1,merc:1,
+   benefit:"Tiny, cheap, low-mercury, shelf-stable, and loaded with calcium because you eat the soft bones.",
+   recipes:[["Sardines on crackers","Straight from the tin with hot sauce."],["Pasta puttanesca","Melt into garlic, tomato, olives over spaghetti."]],
+   tags:["budgetOK","easyCook","pregSafe","sustainable"]},
+  {n:"Herring",cat:"oily",glyph:"\uD83D\uDC1F",bg:"#88B0B8",omega:1.7,pro:18,kcal:203,price:1,merc:1,
+   benefit:"A low-mercury oily fish that rivals salmon on omega-3s at a fraction of the price. Often sold pickled or smoked.",
+   recipes:[["Pickled herring","Serve cold on rye with dill and onion."],["Pan-fried","Dust in flour, fry 3 min a side."]],
+   tags:["budgetOK","easyCook","pregSafe","sustainable"]},
+  {n:"Anchovies",cat:"oily",glyph:"\uD83D\uDC1F",bg:"#6E9AAC",omega:1.4,pro:20,kcal:210,price:1,merc:1,
+   benefit:"A seasoning as much as a fish. It melts into sauces and dressings, delivering omega-3s where you'd never taste 'fish'.",
+   recipes:[["Melt into greens","Dissolve 2 fillets in oil, add garlic + spinach."],["Caesar dressing","Blend with garlic, lemon, egg yolk, oil."]],
+   tags:["budgetOK","easyCook","lowFishy","sustainable"]},
+  {n:"Rainbow trout",cat:"oily",glyph:"\uD83D\uDC1F",bg:"#E39A8A",omega:1.0,pro:20,kcal:190,price:2,merc:1,
+   benefit:"Farmed US trout is a Seafood Watch 'Best Choice', mild, low-mercury, and kid-approachable.",
+   recipes:[["Foil-baked trout","Lemon + butter in foil. 375 F, 15 min."],["Pan-seared","Skin-side down, 4 min, flip 2 min."]],
+   tags:["kidFriendly","easyCook","pregSafe","lowFishy","sustainable"]},
+  {n:"Bluefin tuna",cat:"oily",glyph:"\uD83D\uDC1F",bg:"#C25B4B",omega:1.3,pro:23,kcal:184,price:3,merc:3,
+   benefit:"High in omega-3s but also high in mercury, an occasional treat, not a weekly staple, and one to skip in pregnancy.",
+   recipes:[["Seared steak","Sear 1 min a side, rare center."],["Poke bowl","Cube raw sushi-grade over rice + soy."]],
+   tags:["lowFishy"]},
+  {n:"Albacore tuna",cat:"oily",glyph:"\uD83D\uDC1F",bg:"#D98C6E",omega:0.9,pro:25,kcal:128,price:2,merc:2,
+   benefit:"'White' canned tuna carries more omega-3 than light tuna, but also more mercury, so cap at one serving a week.",
+   recipes:[["Tuna melt","Mayo, cheese, toast under the broiler."],["Nicoise salad","Over greens, egg, potato, olives."]],
+   tags:["budgetOK","easyCook","kidFriendly"]},
+  {n:"Canned light tuna",cat:"white",glyph:"\uD83E\uDD6B",bg:"#B9C4A8",omega:0.3,pro:25,kcal:116,price:1,merc:1,
+   benefit:"The accessible entry point: cheap, shelf-stable, low-mercury, high-protein. Lower omega-3, but a real weekly habit beats a perfect rare one.",
+   recipes:[["Tuna sandwich","Mayo, celery, on bread. Done."],["Tuna pasta","Toss with olive oil, lemon, peas."]],
+   tags:["budgetOK","easyCook","kidFriendly","pregSafe","lowFishy"]},
+  {n:"Cod",cat:"white",glyph:"\uD83D\uDC1F",bg:"#DCE3D8",omega:0.2,pro:20,kcal:105,price:2,merc:1,
+   benefit:"The gateway white fish, flaky, mild, no 'fishy' taste. Low omega-3, but an easy family win and lean protein.",
+   recipes:[["Baked cod","Olive oil, lemon, herbs. 400 F, 12 min."],["Fish tacos","Flake into tortillas with slaw."]],
+   tags:["budgetOK","kidFriendly","easyCook","pregSafe","lowFishy"]},
+  {n:"Haddock",cat:"white",glyph:"\uD83D\uDC1F",bg:"#D6DDD2",omega:0.2,pro:20,kcal:112,price:2,merc:1,
+   benefit:"Cod's near-twin, mild, flaky, low-mercury. The classic fish-and-chips fish.",
+   recipes:[["Oven-baked","Breadcrumb top, 400 F, 15 min."],["Chowder","Simmer in milk with potato + corn."]],
+   tags:["budgetOK","kidFriendly","easyCook","pregSafe","lowFishy"]},
+  {n:"Pollock",cat:"white",glyph:"\uD83D\uDC1F",bg:"#CBD6CC",omega:0.4,pro:19,kcal:111,price:1,merc:1,
+   benefit:"The fish inside most fish sticks and imitation crab. Cheapest white fish, sustainable, low-mercury.",
+   recipes:[["Fish sticks","Bought or breaded at home, bake 18 min."],["Fish sandwich","Pan-fry, tartar, bun."]],
+   tags:["budgetOK","kidFriendly","easyCook","pregSafe","lowFishy","sustainable"]},
+  {n:"Tilapia",cat:"white",glyph:"\uD83D\uDC1F",bg:"#DDE1D0",omega:0.2,pro:26,kcal:128,price:1,merc:1,
+   benefit:"Very mild and inexpensive with high lean protein. Low in omega-3, a protein choice more than an omega-3 one.",
+   recipes:[["Blackened","Cajun rub, hot skillet, 3 min a side."],["Foil bake","Lemon, garlic, 400 F, 15 min."]],
+   tags:["budgetOK","kidFriendly","easyCook","pregSafe","lowFishy"]},
+  {n:"Catfish",cat:"white",glyph:"\uD83D\uDC1F",bg:"#C9CBB0",omega:0.2,pro:18,kcal:144,price:1,merc:1,
+   benefit:"US-farmed catfish is affordable and sustainable. Mild, and forgiving to cook.",
+   recipes:[["Cornmeal crust","Dredge, pan-fry until golden."],["Baked","Cajun spice, 400 F, 15 min."]],
+   tags:["budgetOK","kidFriendly","easyCook","pregSafe","sustainable"]},
+  {n:"Halibut",cat:"white",glyph:"\uD83D\uDC1F",bg:"#E0E5DE",omega:0.5,pro:23,kcal:140,price:3,merc:2,
+   benefit:"A meaty, premium white fish with more omega-3 than cod. Moderate mercury, fine in moderation.",
+   recipes:[["Pan-roast","Sear, then oven 6 min."],["Grilled","Oil, salt, high heat, 4 min a side."]],
+   tags:["kidFriendly","easyCook","lowFishy"]},
+  {n:"Shrimp",cat:"shellfish",glyph:"\uD83E\uDD90",bg:"#F0B0A8",omega:0.3,pro:24,kcal:99,price:2,merc:1,
+   benefit:"America's favorite seafood, but a low-omega-3 one. Great lean protein and a familiar crowd-pleaser, not an omega-3 play.",
+   recipes:[["Garlic shrimp","Saute in butter + garlic, 3 min."],["Shrimp tacos","Season, sear, into tortillas."]],
+   tags:["budgetOK","kidFriendly","easyCook","pregSafe","lowFishy"]},
+  {n:"Mussels",cat:"shellfish",glyph:"\uD83E\uDDAA",bg:"#8895A8",omega:0.7,pro:24,kcal:172,price:1,merc:1,
+   benefit:"Cheap, sustainable, and surprisingly rich in omega-3s plus iron and B12. Farmed mussels are among the greenest seafood there is.",
+   recipes:[["Steamed in wine","Garlic, white wine, 5 min covered."],["Marinara","Simmer in tomato sauce over pasta."]],
+   tags:["budgetOK","sustainable"]},
+  {n:"Oysters",cat:"shellfish",glyph:"\uD83E\uDDAA",bg:"#9AA6B0",omega:0.7,pro:9,kcal:81,price:3,merc:1,
+   benefit:"A zinc and B12 powerhouse with solid omega-3s. Farmed oysters clean the water they grow in, a net-positive food.",
+   recipes:[["Raw on the half shell","Lemon + mignonette."],["Roasted","Butter, garlic, broil until edges curl."]],
+   tags:["sustainable"]},
+  {n:"Crab",cat:"shellfish",glyph:"\uD83E\uDD80",bg:"#E48C6E",omega:0.4,pro:19,kcal:97,price:3,merc:1,
+   benefit:"Lean, low-mercury, and rich in B12 and selenium. Omega-3 is modest, a treat protein.",
+   recipes:[["Crab cakes","Bind with egg + breadcrumb, pan-fry."],["Steamed legs","Steam 5 min, serve with butter."]],
+   tags:["kidFriendly","pregSafe","lowFishy"]},
+  {n:"Scallops",cat:"shellfish",glyph:"\uD83D\uDC1A",bg:"#E8D3B0",omega:0.2,pro:20,kcal:111,price:3,merc:1,
+   benefit:"Sweet, lean, and quick to cook. Low omega-3 but low-mercury and an easy 'nice dinner' entry to shellfish.",
+   recipes:[["Seared scallops","Dry well, sear 2 min a side, no moving."],["Pan sauce","Deglaze pan with butter + lemon."]],
+   tags:["kidFriendly","easyCook","pregSafe","lowFishy"]}
+];
+
+const OMEGA_MAX = 2.6;
+function priceStr(p){return "\uD83D\uDCB0".repeat(p);}
+function mercStr(m){return m===1?"\u26A0\uFE0E low":m===2?"\u26A0\uFE0E\u26A0\uFE0E moderate":"\u26A0\uFE0E\u26A0\uFE0E\u26A0\uFE0E high";}
+function catLabel(c){return c==="oily"?"Dark / oily fish":c==="white"?"White fish":"Shellfish";}
+
+/* ---------- RENDER GALLERY ---------- */
+const grid=document.getElementById('grid');
+FISH.forEach((f,i)=>{
+  const el=document.createElement('div');
+  el.className='card';el.tabIndex=0;el.setAttribute('role','button');
+  el.setAttribute('aria-label',f.n+', '+catLabel(f.cat)+', omega-3 '+f.omega+' grams');
+  el.innerHTML=`
+    <div class="name">${f.n}</div>
+    <div class="cat">${catLabel(f.cat)}</div>
+    <div class="swatch" style="background:${f.bg}"><span class="glyph">${f.glyph}</span></div>
+    <div class="meta-line">${priceStr(f.price)} &middot; ${mercStr(f.merc)}</div>
+    <div class="snap">
+      <div class="head">Nutrition snapshot / 100g</div>
+      <div class="row"><span>Omega-3 (EPA+DHA)</span><span>${f.omega} g</span></div>
+      <div class="row"><span>Protein</span><span>${f.pro} g</span></div>
+      <div class="row"><span>Calories</span><span>${f.kcal}</span></div>
+    </div>`;
+  el.addEventListener('click',()=>openModal(i));
+  el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openModal(i);}});
+  grid.appendChild(el);
+});
+
+/* ---------- MODAL ---------- */
+const modalBg=document.getElementById('modalBg'),modal=document.getElementById('modal');
+function openModal(i){
+  const f=FISH[i];
+  const pct=Math.round(f.omega/OMEGA_MAX*100);
+  modal.innerHTML=`
+    <div class="m-top">
+      <button class="close" aria-label="Close" onclick="closeModal()">\u2715</button>
+      <div class="name">${f.n}</div>
+      <div class="cat">${catLabel(f.cat)}</div>
+    </div>
+    <div class="m-body">
+      <div class="stat-grid">
+        <div class="stat hero"><div class="v">${f.omega}g</div><div class="l">Omega-3 /100g</div></div>
+        <div class="stat"><div class="v">${f.pro}g</div><div class="l">Protein</div></div>
+        <div class="stat"><div class="v">${f.kcal}</div><div class="l">Calories</div></div>
+        <div class="stat"><div class="v">${priceStr(f.price)}</div><div class="l">Price tier</div></div>
+      </div>
+      <div class="m-sec">
+        <h4>Omega-3 density</h4>
+        <div class="barmeter"><i style="width:${pct}%"></i></div>
+        <div class="meta-line" style="margin-top:8px">${pct}% of the richest source on the board &middot; Mercury ${mercStr(f.merc)}</div>
+      </div>
+      <div class="m-sec">
+        <h4>Why it matters</h4>
+        <p class="benefit">${f.benefit}</p>
+      </div>
+      <div class="m-sec">
+        <h4>Two simple ways to cook it</h4>
+        ${f.recipes.map(r=>`<div class="recipe"><b>${r[0]}</b><p>${r[1]}</p></div>`).join('')}
+      </div>
+    </div>`;
+  modalBg.classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeModal(){modalBg.classList.remove('open');document.body.style.overflow='';}
+modalBg.addEventListener('click',e=>{if(e.target===modalBg)closeModal();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+
+/* ---------- SIMULATOR ---------- */
+const CONSTRAINTS=[
+  {id:"budget",lbl:"I'm on a budget",sub:"Keep it cheap",tag:"budgetOK",persona:"Price-Blocked"},
+  {id:"kids",lbl:"I have kids",sub:"Family has to eat it too",tag:"kidFriendly",persona:"Household-Constrained"},
+  {id:"cook",lbl:"I'm not confident cooking fish",sub:"Keep it simple",tag:"easyCook",persona:"Household-Constrained"},
+  {id:"fishy",lbl:"I don't like a strong fishy taste",sub:"Mild only",tag:"lowFishy",persona:"Household-Constrained"},
+  {id:"preg",lbl:"Pregnant or feeding a young child",sub:"Low-mercury only",tag:"pregSafe",persona:null},
+  {id:"green",lbl:"Sustainability matters to me",sub:"Best-choice sourcing",tag:"sustainable",persona:"Frustrated Enthusiasts"}
+];
+const togWrap=document.getElementById('toggles');
+const active=new Set();
+CONSTRAINTS.forEach(c=>{
+  const t=document.createElement('div');
+  t.className='toggle';t.setAttribute('role','button');t.tabIndex=0;
+  t.innerHTML=`<span class="tick">\u2713</span><span class="lbl">${c.lbl}<small>${c.sub}</small></span>`;
+  const flip=()=>{ if(active.has(c.id)){active.delete(c.id);t.classList.remove('on');}
+                   else{active.add(c.id);t.classList.add('on');} renderSim(); };
+  t.addEventListener('click',flip);
+  t.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip();}});
+  togWrap.appendChild(t);
+});
+
+function renderSim(){
+  const out=document.getElementById('simOut');
+  const chosen=CONSTRAINTS.filter(c=>active.has(c.id));
+
+  if(chosen.length===0){
+    out.innerHTML=`<div class="persona-tag">Everyone starts here</div>
+      <h3>Aim for two servings a week</h3>
+      <p class="why">No constraints selected. The general target is about 8 oz of seafood a week, leaning on the dark, oily fish up top. Toggle what's true for you and the list narrows to species that fit.</p>`;
+    return;
+  }
+
+  const tags=chosen.map(c=>c.tag);
+  let matches=FISH.filter(f=>tags.every(t=>f.tags.includes(t)));
+  matches.sort((a,b)=>b.omega-a.omega);
+
+  const personaCounts={};
+  chosen.forEach(c=>{if(c.persona)personaCounts[c.persona]=(personaCounts[c.persona]||0)+1;});
+  let persona=Object.entries(personaCounts).sort((a,b)=>b[1]-a[1])[0];
+  persona=persona?persona[0]:"Careful chooser";
+
+  const barrierLine={
+    "Price-Blocked":"Your main barrier is cost, so the Compass surfaces oily fish that happen to be the cheapest: mackerel, sardines, herring. High omega-3, low price.",
+    "Household-Constrained":"Your barrier is the household, so pick mild, easy, kid-safe fish that won't get rejected at the table. Start here, build the habit, add oilier fish later.",
+    "Frustrated Enthusiasts":"You already care and want to do it right, so here are the choices that clear the sustainability bar without sacrificing omega-3s.",
+    "Careful chooser":"Low-mercury, high-omega picks that fit your constraints."
+  }[persona];
+
+  const head=matches.length
+    ? `<h3>${matches.length} good match${matches.length>1?'es':''} for you</h3>`
+    : `<h3>Tight fit, start with the closest option</h3>`;
+
+  if(matches.length===0){
+    matches=FISH.filter(f=>f.tags.includes(tags[0])).sort((a,b)=>b.omega-a.omega).slice(0,3);
+  }
+
+  out.innerHTML=`
+    <div class="persona-tag">Looks like: ${persona}</div>
+    ${head}
+    <p class="why">${barrierLine}</p>
+    <div class="recs">
+      ${matches.slice(0,6).map(f=>`
+        <div class="rec">
+          <b>${f.n}</b>
+          <div class="r-why">${catLabel(f.cat)} &middot; ${priceStr(f.price)}</div>
+          <div class="r-omega">${f.omega} g omega-3 &middot; ${mercStr(f.merc)}</div>
+        </div>`).join('')}
+    </div>`;
+}
+renderSim();
+</script>
+</body>
+</html>
